@@ -5,7 +5,7 @@
 
 - 🌱 I’m currently learning **AI/ML Concepts**
 
-- 👨‍💻 Take a small journey of me <a href="https://osmanyahya.online" target="_blank" rel="noreferrer">Personal Website</a>
+- 👨‍💻 Take a small journey of me <a href="https://osmanyahya.com.tr" target="_blank" rel="noreferrer">Personal Website</a>
 
 - 💬 Ask me about **Django, React, K8s**
 
