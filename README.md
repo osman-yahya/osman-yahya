@@ -7,10 +7,7 @@
 
 - 👨‍💻 Take a small journey of me <a href="https://osmanyahya.com.tr" target="_blank" rel="noreferrer">Personal Website</a>
 
-- 💬 Ask me about **Django, React, K8s**
-
-- ⚡ Fun fact **They said the camel’s neck was crooked, and it said, ‘What part of me isn’t?’**
-
+- 💬 Ask me about **Django, React, K8s, Ubuntu Server and Linux Administration, Cloud , ML/AI**
 
 <p align="left">
 </p>
