@@ -1,0 +1,70 @@
+name: guestbook
+
+# When someone opens an issue titled "ping: ...", add their GitHub handle to the
+# guestbook in README.md, then thank them and close the issue.
+# Only the login is written to the README (never the issue text), so visitors
+# can't inject content into the profile page.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: guestbook
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: startsWith(github.event.issue.title, 'ping:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add visitor to README
+        id: update
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const MAX = 12;
+            const login = context.payload.issue.user.login;
+            if (!/^[A-Za-z0-9-]{1,39}$/.test(login)) { core.setOutput('changed', 'false'); return; }
+
+            const readme = fs.readFileSync('README.md', 'utf8');
+            const re = /<!-- GUESTBOOK:START -->[\s\S]*?<!-- GUESTBOOK:END -->/;
+            const block = readme.match(re)[0];
+            const visitors = [...block.matchAll(/github\.com\/([A-Za-z0-9-]+)\.png/g)].map(m => m[1]);
+
+            const list = [login, ...visitors.filter(v => v.toLowerCase() !== login.toLowerCase())].slice(0, MAX);
+            const avatars = list.map(v =>
+              `<a href="https://github.com/${v}"><img src="https://github.com/${v}.png?size=64" width="40" height="40" alt="${v}" title="${v}"/></a>`
+            ).join(' ');
+            const today = new Date().toISOString().slice(0, 10);
+            const html = `<!-- GUESTBOOK:START -->\n<p>${avatars}</p>\n<sub>latest ping: <a href="https://github.com/${login}">@${login}</a> · ${today}</sub>\n<!-- GUESTBOOK:END -->`;
+
+            const next = readme.replace(re, html);
+            fs.writeFileSync('README.md', next);
+            core.setOutput('changed', next === readme ? 'false' : 'true');
+
+      - name: Commit
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name "guestbook-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "guestbook: new ping"
+          git push
+
+      - name: Thank and close
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+            await github.rest.issues.createComment({ owner, repo, issue_number,
+              body: `Thanks for the ping, @${context.payload.issue.user.login}! You're in the guestbook now 👋` });
+            await github.rest.issues.update({ owner, repo, issue_number, state: 'closed', state_reason: 'completed' });
