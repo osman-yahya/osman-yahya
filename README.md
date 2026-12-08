@@ -138,7 +138,8 @@ Say hi and your name shows up here. A GitHub Action picks it up within a minute.
 </p>
 
 <!-- GUESTBOOK:START -->
-<sub>No pings yet. Be the first 👋</sub>
+<p><a href="https://github.com/osman-yahya"><img src="https://github.com/osman-yahya.png?size=64" width="40" height="40" alt="osman-yahya" title="osman-yahya"/></a></p>
+<sub>latest ping: <a href="https://github.com/osman-yahya">@osman-yahya</a> · 2026-12-08</sub>
 <!-- GUESTBOOK:END -->
 
 ---
